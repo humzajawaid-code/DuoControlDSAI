@@ -9,7 +9,7 @@ options:
 
 settings:
   base:
-    DUO_APP_GROUP: group.com.humza.jawaid@gmail.com.duocontrol.clear
+    DUO_APP_GROUP: group.com.humza.jawaid.duocontrol.clear
     SWIFT_VERSION: "5.9"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     DEVELOPMENT_TEAM: ""
