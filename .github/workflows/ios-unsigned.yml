@@ -1,0 +1,52 @@
+name: iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build archive (unsigned)
+        run: |
+          xcodebuild \
+            -project DuoControlClear.xcodeproj \
+            -scheme DuoControlClear \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/DuoControlClear.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/DuoControlClear.xcarchive/Products/Applications/DuoControlClear.app" \
+                "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -r -q DuoControlClear-unsigned.ipa Payload
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          cp DuoControlClear-unsigned.ipa "$GITHUB_WORKSPACE/build/"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuoControlClear-unsigned-ipa
+          path: build/DuoControlClear-unsigned.ipa
